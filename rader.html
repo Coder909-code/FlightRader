@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>K-Hart Flight Radar</title>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+
+<h2>My Flight Radar</h2>
+<div id="map" style="height:90vh;"></div>
+
+<script>
+var map = L.map('map').setView([49.0, -123.0], 4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+async function loadPlanes() {
+  let res = await fetch("https://opensky-network.org/api/states/all");
+  let data = await res.json();
+
+  data.states.forEach(p => {
+    let lat = p[6];
+    let lon = p[5];
+    let callsign = p[1];
+
+    if(lat && lon){
+      L.marker([lat, lon]).addTo(map)
+        .bindPopup(callsign);
+    }
+  });
+}
+
+loadPlanes();
+setInterval(loadPlanes, 15000);
+</script>
+
+</body>
+</html>
